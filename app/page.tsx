@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
 import { callAIAgent } from '@/lib/aiAgent'
 import { copyToClipboard } from '@/lib/clipboard'
 import { cn } from '@/lib/utils'
@@ -311,7 +311,83 @@ function ExplanationSection({ label, icon, content }: { label: string; icon: Rea
 
 function DiagramPanel({ diagram, fullscreen, setFullscreen }: { diagram?: DiagramData; fullscreen: boolean; setFullscreen: (v: boolean) => void }) {
   const [copied, setCopied] = useState(false)
+  const [showCode, setShowCode] = useState(false)
+  const [renderError, setRenderError] = useState(false)
+  const [mermaidLoaded, setMermaidLoaded] = useState(false)
+  const diagramRef = useRef<HTMLDivElement>(null)
+  const renderIdRef = useRef(0)
   const mermaidCode = diagram?.mermaid_code ?? ''
+
+  // Load mermaid from CDN
+  useEffect(() => {
+    if ((window as any).__mermaidLoaded) {
+      setMermaidLoaded(true)
+      return
+    }
+    const script = document.createElement('script')
+    script.src = 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js'
+    script.async = true
+    script.onload = () => {
+      const mermaidLib = (window as any).mermaid
+      if (mermaidLib) {
+        mermaidLib.initialize({
+          startOnLoad: false,
+          theme: 'dark',
+          themeVariables: {
+            primaryColor: '#bd93f9',
+            primaryTextColor: '#f8f8f2',
+            primaryBorderColor: '#6272a4',
+            lineColor: '#6272a4',
+            secondaryColor: '#44475a',
+            tertiaryColor: '#282a36',
+            background: '#282a36',
+            mainBkg: '#44475a',
+            nodeBorder: '#bd93f9',
+            fontFamily: 'IBM Plex Sans, sans-serif',
+          },
+          flowchart: { htmlLabels: true, curve: 'basis' },
+          securityLevel: 'loose',
+        })
+        ;(window as any).__mermaidLoaded = true
+        setMermaidLoaded(true)
+      }
+    }
+    script.onerror = () => setRenderError(true)
+    document.head.appendChild(script)
+  }, [])
+
+  // Render diagram when mermaid loads or code changes
+  useEffect(() => {
+    if (!mermaidLoaded || !mermaidCode || !diagramRef.current) return
+    const mermaidLib = (window as any).mermaid
+    if (!mermaidLib) { setRenderError(true); return }
+
+    renderIdRef.current += 1
+    const currentRender = renderIdRef.current
+    const renderDiagram = async () => {
+      try {
+        setRenderError(false)
+        const id = `mermaid-diagram-${currentRender}-${Date.now()}`
+        const { svg } = await mermaidLib.render(id, mermaidCode)
+        if (diagramRef.current && currentRender === renderIdRef.current) {
+          diagramRef.current.innerHTML = svg
+          // Style the SVG for better fit
+          const svgEl = diagramRef.current.querySelector('svg')
+          if (svgEl) {
+            svgEl.style.maxWidth = '100%'
+            svgEl.style.height = 'auto'
+            svgEl.style.display = 'block'
+            svgEl.style.margin = '0 auto'
+          }
+        }
+      } catch {
+        if (currentRender === renderIdRef.current) {
+          setRenderError(true)
+        }
+      }
+    }
+    renderDiagram()
+  }, [mermaidLoaded, mermaidCode])
 
   const handleCopy = useCallback(async () => {
     if (!mermaidCode) return
@@ -345,6 +421,10 @@ function DiagramPanel({ diagram, fullscreen, setFullscreen }: { diagram?: Diagra
           )}
         </div>
         <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => setShowCode(!showCode)} className="gap-1.5 text-xs">
+            <BsBraces className="w-3.5 h-3.5" />
+            {showCode ? 'Diagram' : 'Code'}
+          </Button>
           <Button variant="outline" size="sm" onClick={handleCopy} className="gap-1.5 text-xs">
             {copied ? <FiCheck className="w-3.5 h-3.5 text-[hsl(135,94%,60%)]" /> : <FiCopy className="w-3.5 h-3.5" />}
             {copied ? 'Copied' : 'Copy Code'}
@@ -354,21 +434,47 @@ function DiagramPanel({ diagram, fullscreen, setFullscreen }: { diagram?: Diagra
           </Button>
         </div>
       </div>
-      <ScrollArea className="flex-1">
-        <Card className="border border-border bg-[hsl(231,18%,12%)] shadow-lg">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-2 mb-3">
-              <Badge variant="secondary" className="text-xs font-mono">Mermaid.js</Badge>
-              <span className="text-xs text-muted-foreground">Diagram Code</span>
-            </div>
-            <pre className="font-mono text-xs leading-relaxed text-[hsl(135,94%,60%)] whitespace-pre-wrap break-words">
-              {mermaidCode}
-            </pre>
-          </CardContent>
-        </Card>
-        <p className="text-xs text-muted-foreground mt-3">
-          Copy the Mermaid code above and paste it into a Mermaid live editor (mermaid.live) to see the rendered diagram.
-        </p>
+      <ScrollArea className={cn("flex-1", fullscreen && "min-h-0")}>
+        {showCode ? (
+          <Card className="border border-border bg-[hsl(231,18%,12%)] shadow-lg">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <Badge variant="secondary" className="text-xs font-mono">Mermaid.js</Badge>
+                <span className="text-xs text-muted-foreground">Source Code</span>
+              </div>
+              <pre className="font-mono text-xs leading-relaxed text-[hsl(135,94%,60%)] whitespace-pre-wrap break-words">
+                {mermaidCode}
+              </pre>
+            </CardContent>
+          </Card>
+        ) : (
+          <Card className="border border-border bg-[hsl(231,18%,12%)] shadow-lg overflow-hidden">
+            <CardContent className="p-6">
+              {!mermaidLoaded && !renderError && (
+                <div className="flex items-center justify-center py-12">
+                  <BsGear className="w-5 h-5 text-primary animate-spin mr-2" />
+                  <span className="text-sm text-muted-foreground">Loading diagram renderer...</span>
+                </div>
+              )}
+              {renderError && (
+                <div className="space-y-4">
+                  <div className="flex items-center gap-2 text-muted-foreground">
+                    <FiAlertCircle className="w-4 h-4 text-[hsl(31,100%,65%)]" />
+                    <span className="text-sm">Diagram preview unavailable. Showing source code instead.</span>
+                  </div>
+                  <pre className="font-mono text-xs leading-relaxed text-[hsl(135,94%,60%)] whitespace-pre-wrap break-words bg-[hsl(231,18%,10%)] rounded-lg p-4">
+                    {mermaidCode}
+                  </pre>
+                </div>
+              )}
+              <div
+                ref={diagramRef}
+                className={cn("w-full overflow-x-auto", renderError && "hidden")}
+                style={{ minHeight: mermaidLoaded && !renderError ? '200px' : undefined }}
+              />
+            </CardContent>
+          </Card>
+        )}
       </ScrollArea>
       {fullscreen && (
         <Button variant="outline" size="sm" onClick={() => setFullscreen(false)} className="mt-4 self-end">
@@ -762,7 +868,7 @@ export default function Page() {
         <div className="flex flex-1 overflow-hidden">
           {/* Sidebar */}
           {sidebarOpen && (
-            <aside className="w-60 flex-shrink-0 border-r border-border bg-[hsl(231,18%,12%)] flex flex-col h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-3.5rem)]">
+            <aside className="w-60 flex-shrink-0 border-r border-border bg-[hsl(231,18%,12%)] flex flex-col h-[calc(100vh-6.5rem)] sm:h-[calc(100vh-3.5rem)]">
               <div className="p-3 border-b border-border">
                 <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">History</h2>
               </div>
@@ -809,7 +915,7 @@ export default function Page() {
           )}
 
           {/* Main Content */}
-          <main className="flex-1 flex flex-col overflow-hidden h-[calc(100vh-3.5rem)] sm:h-[calc(100vh-3.5rem)]">
+          <main className="flex-1 flex flex-col overflow-hidden h-[calc(100vh-6.5rem)] sm:h-[calc(100vh-3.5rem)]">
             {/* Input Area */}
             <div className="border-b border-border bg-card p-4 flex-shrink-0">
               <Tabs value={inputMode} onValueChange={v => setInputMode(v as 'algorithm_name' | 'custom_code')}>
