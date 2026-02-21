@@ -1,0 +1,20 @@
+{
+  "agents": {
+    "algorithm_insight_coordinator": {
+      "agent_id": "699967f5deebc613f158662c",
+      "type": "manager"
+    },
+    "algorithm_explainer": {
+      "agent_id": "699967dc9f3636d6dd80971c",
+      "type": "sub-agent"
+    },
+    "workflow_diagram": {
+      "agent_id": "699967dc3f15947a386b5b26",
+      "type": "sub-agent"
+    },
+    "code_analyzer": {
+      "agent_id": "699967dddeebc613f1586628",
+      "type": "sub-agent"
+    }
+  }
+}

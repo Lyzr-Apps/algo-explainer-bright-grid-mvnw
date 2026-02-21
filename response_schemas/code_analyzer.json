@@ -1,0 +1,23 @@
+{
+  "agent_name": "Code Analyzer Agent",
+  "agent_id": "699967dddeebc613f1586628",
+  "agent_type": "json",
+  "accessor": "result",
+  "has_module_outputs": false,
+  "response_schema": {
+    "result": {
+      "identified_approach": "string",
+      "line_by_line_explanation": "string",
+      "standard_comparison": "string",
+      "best_practices": [
+        {
+          "criterion": "string",
+          "passed": "boolean",
+          "explanation": "string"
+        }
+      ],
+      "optimization_suggestions": ["string"],
+      "overall_assessment": "string"
+    }
+  }
+}

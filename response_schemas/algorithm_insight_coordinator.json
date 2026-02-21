@@ -1,0 +1,41 @@
+{
+  "agent_name": "Algorithm Insight Coordinator",
+  "agent_id": "699967f5deebc613f158662c",
+  "agent_type": "json",
+  "accessor": "result",
+  "has_module_outputs": false,
+  "response_schema": {
+    "result": {
+      "input_type": "string",
+      "depth_level": "string",
+      "algorithm_name": "string",
+      "explanation": {
+        "intuition": "string",
+        "how_it_works": "string",
+        "mathematical_foundations": "string",
+        "training_process": "string",
+        "pros_and_cons": "string",
+        "use_cases": "string"
+      },
+      "diagram": {
+        "mermaid_code": "string",
+        "diagram_title": "string",
+        "diagram_description": "string"
+      },
+      "code_analysis": {
+        "identified_approach": "string",
+        "line_by_line_explanation": "string",
+        "standard_comparison": "string",
+        "best_practices": [
+          {
+            "criterion": "string",
+            "passed": "boolean",
+            "explanation": "string"
+          }
+        ],
+        "optimization_suggestions": ["string"],
+        "overall_assessment": "string"
+      }
+    }
+  }
+}

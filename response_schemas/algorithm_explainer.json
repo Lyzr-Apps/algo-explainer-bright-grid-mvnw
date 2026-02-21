@@ -1,0 +1,19 @@
+{
+  "agent_name": "Algorithm Explainer Agent",
+  "agent_id": "699967dc9f3636d6dd80971c",
+  "agent_type": "json",
+  "accessor": "result",
+  "has_module_outputs": false,
+  "response_schema": {
+    "result": {
+      "intuition": "string",
+      "how_it_works": "string",
+      "mathematical_foundations": "string",
+      "training_process": "string",
+      "pros_and_cons": "string",
+      "use_cases": "string",
+      "algorithm_name": "string",
+      "depth_level": "string"
+    }
+  }
+}

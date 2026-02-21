@@ -1,0 +1,14 @@
+{
+  "agent_name": "Workflow Diagram Agent",
+  "agent_id": "699967dc3f15947a386b5b26",
+  "agent_type": "json",
+  "accessor": "result",
+  "has_module_outputs": false,
+  "response_schema": {
+    "result": {
+      "mermaid_code": "string",
+      "diagram_title": "string",
+      "diagram_description": "string"
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "agent_name": "Algorithm Insight Coordinator",
+  "agent_id": "699967f5deebc613f158662c",
+  "description": "Coordinates sub-agents to produce a unified explanation combining textual breakdown, workflow diagram, and code analysis. Routes input based on whether it's an algorithm name or custom code, then aggregates all outputs into a single structured response.",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "result": {
+      "input_type": "string",
+      "depth_level": "string",
+      "algorithm_name": "string",
+      "explanation": {
+        "intuition": "string",
+        "how_it_works": "string",
+        "mathematical_foundations": "string",
+        "training_process": "string",
+        "pros_and_cons": "string",
+        "use_cases": "string"
+      },
+      "diagram": {
+        "mermaid_code": "string",
+        "diagram_title": "string",
+        "diagram_description": "string"
+      },
+      "code_analysis": {
+        "identified_approach": "string",
+        "line_by_line_explanation": "string",
+        "standard_comparison": "string",
+        "best_practices": [
+          {
+            "criterion": "string",
+            "passed": "boolean",
+            "explanation": "string"
+          }
+        ],
+        "optimization_suggestions": [
+          "string"
+        ],
+        "overall_assessment": "string"
+      }
+    }
+  },
+  "example_response": {
+    "result": {
+      "input_type": "algorithm_name or custom_code",
+      "depth_level": "beginner/intermediate/advanced",
+      "algorithm_name": "Name of the algorithm if applicable",
+      "explanation": {
+        "intuition": "sample string",
+        "how_it_works": "sample string",
+        "mathematical_foundations": "sample string",
+        "training_process": "sample string",
+        "pros_and_cons": "sample string",
+        "use_cases": "sample string"
+      },
+      "diagram": {
+        "mermaid_code": "sample string",
+        "diagram_title": "sample string",
+        "diagram_description": "sample string"
+      },
+      "code_analysis": {
+        "identified_approach": "sample string",
+        "line_by_line_explanation": "sample string",
+        "standard_comparison": "sample string",
+        "best_practices": [
+          {
+            "criterion": "sample string",
+            "passed": false,
+            "explanation": "sample string"
+          }
+        ],
+        "optimization_suggestions": [
+          "sample string"
+        ],
+        "overall_assessment": "sample string"
+      }
+    }
+  }
+}

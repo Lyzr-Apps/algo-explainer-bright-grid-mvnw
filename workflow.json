@@ -1,0 +1,19 @@
+{
+  "nodes": [
+    {"id": "input_node", "type": "Input", "label": "User Query", "nodeCategory": "input"},
+    {"id": "manager_agent", "type": "Agent", "label": "Algorithm Insight Coordinator", "nodeCategory": "agent"},
+    {"id": "explainer_agent", "type": "Agent", "label": "Algorithm Explainer Agent", "nodeCategory": "agent"},
+    {"id": "diagram_agent", "type": "Agent", "label": "Workflow Diagram Agent", "nodeCategory": "agent"},
+    {"id": "code_analyzer_agent", "type": "Agent", "label": "Code Analyzer Agent", "nodeCategory": "agent"},
+    {"id": "output_node", "type": "Output", "label": "Unified Response", "nodeCategory": "end"}
+  ],
+  "edges": [
+    {"source": "input_node", "target": "manager_agent"},
+    {"source": "manager_agent", "target": "explainer_agent"},
+    {"source": "manager_agent", "target": "diagram_agent"},
+    {"source": "manager_agent", "target": "code_analyzer_agent"},
+    {"source": "explainer_agent", "target": "output_node"},
+    {"source": "diagram_agent", "target": "output_node"},
+    {"source": "code_analyzer_agent", "target": "output_node"}
+  ]
+}
